@@ -1,0 +1,276 @@
+SISTEMA DE RNC — INSTALAÇÃO NO XAMPP (v3 — completo/robusto, ciclo CAPA ISO 9001)
+====================================================================================
+
+1) COPIAR OS ARQUIVOS
+   - Extraia esta pasta inteira ("rnc-sistema") dentro de:
+       C:\xampp\htdocs\   (Windows)
+       /Applications/XAMPP/htdocs/   (Mac)
+       /opt/lampp/htdocs/   (Linux)
+
+2) CRIAR O BANCO DE DADOS
+   - Abra o Painel de Controle do XAMPP e inicie "Apache" e "MySQL".
+   - Acesse http://localhost/phpmyadmin
+   - Se você já tinha uma versão anterior deste sistema, apague o banco
+     antigo primeiro: selecione "rnc_sistema" -> aba "Operações" ->
+     "Apagar o banco de dados (DROP)". O schema desta versão mudou bastante
+     (novos campos de causa raiz, plano de ação, prazo, verificação de
+     eficácia), então é melhor recriar do zero.
+   - Clique em "Importar" (Import) e selecione o arquivo "database.sql".
+
+3) PRIMEIRO ACESSO
+   - Usuário admin padrão: login "admin", senha "admin123" — troque depois.
+   - No cadastro público, cada colaborador informa obrigatoriamente o próprio setor.
+     O cadastro público cria apenas usuário comum; contas de administrador são criadas
+     pela Gestão de Usuários do administrador da Qualidade.
+
+4) PERMISSÃO DA PASTA DE UPLOADS
+   - No Mac/Linux, se der erro ao enviar fotos/vídeos: chmod -R 777 uploads
+
+5) ACESSAR O SISTEMA
+   - Computador: http://localhost/rnc-sistema/
+   - Celular (mesma rede Wi-Fi): http://IP_DO_COMPUTADOR/rnc-sistema/
+     (descubra o IP com "ipconfig" no Windows ou "ifconfig" no Mac/Linux)
+   - No celular, toque em "Adicionar à tela inicial" para ficar com cara de app.
+
+   Esta versão carrega a biblioteca de gráficos (Chart.js) por um link
+   externo (CDN). O computador/celular que ABRE o sistema no navegador
+   precisa de internet para os gráficos do painel aparecerem — o XAMPP em
+   si continua rodando 100% local, só os gráficos dependem de internet.
+
+O CICLO COMPLETO DA RNC (CAPA — Ação Corretiva)
+--------------------------------------------------
+Os campos e o fluxo agora seguem o formulário oficial REG.QUEST-074
+(Chapecó Soluções Industriais):
+
+1. ABERTURA (usuário de campo): título, descrição, ORIGEM (interna /
+   fornecedor / cliente — com nome do fornecedor/cliente quando aplicável),
+   setor, local, CÓDIGO DO PRODUTO, DESCRIÇÃO DO PRODUTO, OP/LOTE,
+   REINCIDENTE (com nº da RNC anterior, se sim), severidade, fotos/vídeo e
+   a ação imediata que o próprio usuário já tomou.
+   O sistema gera um NÚMERO FORMAL (RNC nº AAAA-NNN, ex: 2026-403).
+2. CLASSIFICAÇÃO (admin): categoria, setor responsável, responsável geral
+   pelo caso e prazo.
+3. AÇÃO DE CORREÇÃO (IMEDIATA) + CAUSA RAIZ / AÇÃO CORRETIVA (admin):
+   dois blocos, cada um com seu próprio responsável e prazo — exatamente
+   como no formulário em papel. Isso move a RNC para "Em tratamento".
+4. SOLICITAÇÃO DE VERIFICAÇÃO (admin): quando as ações foram executadas.
+5. VERIFICAÇÃO DE EFICÁCIA (admin): Aprovado → concluída. Reprovado → RNC
+   reaberta automaticamente, contador de reaberturas sobe.
+   Em qualquer etapa, o admin pode enviar DEVOLUTIVAS para quem abriu.
+
+O QUE NÃO FOI TRAZIDO DO ARQUIVO ORIGINAL
+---------------------------------------------
+O cabeçalho do formulário em papel (Código: REG.QUEST-074, Revisão: 01,
+Data: 11/06/2025, Responsável: Ellen K. Giehl) é metadado do PRÓPRIO
+DOCUMENTO/modelo, não um dado de cada RNC — por isso não virou campo no
+sistema. Se quiser, posso exibir isso como um rodapé fixo na tela.
+
+
+PRAZO E ATRASO
+-----------------
+Se a RNC tiver prazo de tratamento definido e a data passar sem ela estar
+concluída, ela aparece com o selo "⏰ Atrasada" na lista e no detalhe, tanto
+para o admin quanto pode ser filtrada ("Mostrar apenas atrasadas").
+
+PAINEL DA QUALIDADE (DASHBOARD)
+-----------------------------------
+Ícone 📊 no topo (só admin): total, abertas, em tratamento, concluídas, atrasadas e reincidentes; taxa de conclusão,
+     taxa de atraso e tempo médio até conclusão; além de gráficos por status, severidade,
+     setor de origem, categoria, origem, setor responsável e evolução mensal dos últimos 12 meses.
+
+BUSCA E FILTROS
+-------------------
+Na lista de RNCs, o botão "🔎 Filtros" permite buscar por texto (título/
+descrição), setor, categoria, severidade, período de abertura e RNCs
+atrasadas. A lista é paginada (20 por página).
+
+COMO FUNCIONA O ACESSO POR PERFIL
+------------------------------------
+- USUÁRIO COMUM: abre RNCs, só vê as que ELE MESMO abriu, acompanha o
+  status/prazo e recebe as devolutivas do admin.
+- ADMINISTRADOR: vê todas as RNCs de todos os usuários, conduz todo o ciclo
+  CAPA (classificação → causa raiz/plano → verificação de eficácia), envia
+  devolutivas para qualquer usuário e acessa o painel/dashboard.
+
+ESTRUTURA DO PROJETO
+---------------------
+config.php                          → conexão com o banco + sessão/login
+database.sql                         → cria o banco, tabelas e o admin padrão
+index.html                            → página principal (inclui Chart.js via CDN)
+css/style.css                          → visual do sistema
+js/app.js                               → toda a lógica (telas, login, API, gráficos)
+uploads/                                 → fotos e vídeos enviados
+api/
+  registrar.php                            → cadastro público de conta
+  login.php / logout.php / sessao.php       → autenticação
+  criar_usuario.php / listar_usuarios.php /
+  alterar_usuario_status.php                → gestão de usuários (admin)
+  listar_rncs.php                            → lista com filtros e paginação
+  criar_rnc.php                               → abre RNC (com ação imediata)
+  classificar_rnc.php                          → classificação + responsável + prazo
+  registrar_plano_acao.php                      → causa raiz + plano de ação
+  solicitar_verificacao.php                      → avança para verificação
+  verificar_eficacia.php                          → conclui ou reabre a RNC
+  enviar_devolutiva.php                            → devolutivas
+  estatisticas.php                                  → dados do dashboard
+
+LIMITE DE UPLOAD
+------------------
+Se o vídeo não enviar por ser "muito grande", aumente em C:\xampp\php\php.ini:
+  upload_max_filesize = 50M
+  post_max_size = 50M
+Depois reinicie o Apache no painel do XAMPP.
+
+O QUE NÃO ESTÁ NESTA VERSÃO
+-------------------------------
+- Exportação/impressão em PDF (combinamos deixar de fora por ora — se
+  precisar depois, é só pedir).
+- Notificações por e-mail (exigiria configurar um servidor SMTP).
+- Ainda é um ambiente de testes local via XAMPP — para uso real da empresa
+  em produção, o próximo passo é hospedar em um servidor com PHP+MySQL e
+  HTTPS (a senha de login trafega pela rede).
+
+CAPTURA DE FOTOS PELA CÂMERA
+-----------------------------
+Na abertura de uma RNC, a seção de evidências agora possui:
+- "Usar câmera": abre a webcam do computador ou câmera disponível no dispositivo;
+- "Escolher foto": seleciona uma imagem existente;
+- pré-visualização das fotos capturadas;
+- remoção individual das fotos antes do envio;
+- limite de 3 fotos, mantendo o envio das evidências vinculado à RNC.
+
+IMPORTANTE SOBRE A CÂMERA NO COMPUTADOR
+-----------------------------------------
+Os navegadores modernos exigem um contexto seguro (HTTPS) para liberar getUserMedia
+em computadores. Em localhost normalmente funciona; ao acessar por IP em uma rede,
+recomenda-se publicar o sistema em HTTPS para usar a webcam diretamente.
+No celular, o botão "Abrir câmera do dispositivo" usa a câmera nativa por meio do
+campo de captura do navegador e pode funcionar mesmo quando o acesso direto à webcam
+não estiver disponível.
+
+
+NOVIDADES v6 — FLUXO POR SETOR
+1. O usuário comum continua vendo suas próprias RNCs e passa a visualizar também RNCs encaminhadas ao setor ao qual pertence.
+2. A Qualidade (perfil admin) classifica a RNC, escolhe o setor responsável e define o prazo obrigatório de devolutiva.
+3. O setor responsável pode responder diretamente na RNC. A devolutiva fica registrada com usuário e data/hora.
+4. Se a devolutiva não for enviada até o prazo, a RNC passa automaticamente para BLOQUEADA.
+5. RNC bloqueada fica impedida de resposta pelo setor. Somente a Qualidade pode desbloquear e definir novo prazo.
+6. O Dashboard é exclusivo do perfil admin e apresenta métricas de setores, status, severidade, categoria, origem, evolução mensal, reincidência, atrasos, bloqueios, conclusão e devolutivas no prazo.
+
+ATUALIZAÇÃO DE BANCO
+- Instalação nova: use database.sql.
+- Banco já existente da v5: execute database_migracao_v6.sql no phpMyAdmin antes de usar a nova versão.
+
+
+==================================================================
+ATUALIZAÇÃO v7 — FLUXO EM 5 ETAPAS
+==================================================================
+1 Abertura      Qualquer usuário registra a RNC. Ela vai automaticamente para a Qualidade.
+2 Classificação Gestor da Qualidade avalia e encaminha para o setor responsável (com prazo).
+3 Tratamento    Usuário do setor responsável preenche contenção, causa raiz e ação corretiva.
+                Ao enviar, a RNC vai AUTOMATICAMENTE para a Qualidade (não existe mais o botão
+                "Solicitar verificação").
+4 Verificação   Gestor da Qualidade valida a eficácia.
+                - Eficaz: vai para a Etapa 5.
+                - Não eficaz: volta para o Tratamento do mesmo setor, com o motivo e um novo prazo.
+5 Concluída     RNC encerrada.
+
+Regras:
+- Só o gestor da Qualidade classifica (Etapa 2) e verifica (Etapa 4).
+- Só usuários do setor responsável preenchem o tratamento (Etapa 3).
+- Devolutivas são mensagens entre Qualidade e setor e NÃO mudam a etapa.
+- Bloqueio automático: se o setor não enviar o tratamento até o prazo definido na classificação,
+  a RNC fica "Bloqueada" até a Qualidade desbloquear com novo prazo.
+- Removidos: api/solicitar_verificacao.php e api/atualizar_status.php (permitiam pular etapas).
+
+Se você JÁ tem o banco rnc_sistema, execute uma vez: database_migracao_v7.sql
+(converte o status antigo 'em_tratamento' para 'classificada'). Instalação nova: só database.sql.
+
+
+==================================================================
+ATUALIZAÇÃO v7.2 — GRAVAR VÍDEO PELA CÂMERA (abertura da RNC)
+==================================================================
+Etapa 4 do formulário "Abrir RNC" > Vídeo:
+- "Gravar vídeo": abre a câmera (e o microfone), grava até 1 min 30 s, mostra o vídeo
+  para conferir e só então anexa ("Usar este vídeo" ou "Gravar novamente").
+- "Escolher vídeo": seleciona um arquivo existente (limite de 35 MB).
+- Formato gravado: .webm (Chrome/Edge/Firefox) ou .mp4 (Safari) - ambos aceitos pelo servidor.
+
+Requisitos:
+- O navegador só libera a câmera em http://localhost ou em https://. Em outro computador da rede
+  usando http://IP-do-servidor a câmera ao vivo fica bloqueada; nesse caso use o botão
+  "Abrir câmera do dispositivo" (câmera nativa do celular) ou configure https.
+- Limite do PHP (XAMPP): upload_max_filesize e post_max_size = 40M por padrão. Se quiser permitir
+  vídeos maiores, aumente os dois no php.ini (e ajuste MAX_VIDEO_MB em js/app.js).
+
+
+==================================================================
+ATUALIZAÇÃO — ABA "MELHORIAS" (sugestões de melhoria das máquinas)
+==================================================================
+Nova aba 💡 Melhorias no menu, totalmente separada das RNCs (tabelas e telas próprias).
+
+- Usuário de campo: envia sugestões (título, máquina, setor, o que a melhoria traz,
+  impacto, situação atual, melhoria proposta, benefício esperado, até 3 fotos e 1 vídeo),
+  acompanha o status e conversa com o setor destinatário. Também vê as melhorias encaminhadas
+  ao setor da sua conta e pode atualizar o andamento delas, sem triagem intermediária da Qualidade.
+- Admin (Qualidade): vê todas, supervisiona e também pode atualizar o status, definir responsável e prazo, escrever o parecer
+  (obrigatório ao recusar) e envia devolutivas. Sugestões Concluídas/Recusadas ficam travadas.
+- Status: Enviada → Em análise → Aprovada → Em execução → Concluída (ou Recusada).
+
+COMO ATUALIZAR UM SISTEMA JÁ INSTALADO
+1) Copie para a pasta do sistema, sobrescrevendo: index.html, css/style.css, js/app.js,
+   e adicione js/melhorias.js e os 4 arquivos novos em api/:
+   criar_melhoria.php, listar_melhorias.php, atualizar_melhoria.php, enviar_devolutiva_melhoria.php
+2) No phpMyAdmin, selecione o banco rnc_sistema, aba SQL, e execute UMA vez:
+   database_migracao_melhorias.sql   (os dados de RNC não são alterados)
+Instalação nova: basta importar database.sql (já inclui as tabelas de melhorias).
+
+ATUALIZAÇÃO — CATEGORIA HIGIENIZAÇÃO E LIMPEZA
+Se o banco já está instalado, execute uma vez no phpMyAdmin:
+database_migracao_melhorias_higienizacao.sql
+Essa migração mantém os registros antigos de ergonomia e habilita a nova categoria.
+
+MENU LATERAL: agora dividido em seções — "Não conformidades" (RNCs, Nova RNC, Dashboard),
+"Melhorias das máquinas" (Melhorias, Nova sugestão) e "Sistema" (Usuários, Tutorial).
+No celular, a barra inferior mostra a aba 💡 Melhorias, e a barra superior troca para "Melhorias".
+
+ATUALIZAÇÃO v8 — Qualidade abre/edita RNC e evidências com arquivos
+--------------------------------------------------------------------
+1) No phpMyAdmin (banco rnc_sistema) -> aba SQL, execute database_migracao_v8.sql
+
+ATUALIZAÇÃO — MÁQUINA FABRICADA NA RNC
+Se o banco já está instalado, execute uma vez database_migracao_rnc_maquina_fabricada.sql
+no phpMyAdmin. O campo é opcional e usa o catálogo das máquinas fabricadas.
+   (permite anexar arquivos PDF/Word/Excel nas evidências).
+2) O Admin da Qualidade agora também abre RNC ("Nova RNC" no menu).
+3) No detalhe da RNC, o Admin vê "Editar registro" (janela Registro) e
+   "Adicionar evidências" (janela Evidências). Alterações ficam no histórico.
+4) Evidências: fotos abrem em galeria (setas/teclado), vídeos tocam na própria
+   tela e arquivos têm botões Abrir/Baixar. Na abertura da RNC também dá para
+   anexar arquivos (PDF, Word, Excel, PowerPoint, texto — até 20 MB cada).
+
+NOTIFICAÇÕES AUTOMÁTICAS POR E-MAIL
+O envio utiliza Microsoft Graph OAuth 2.0 (Client Credentials) e a caixa compartilhada da Qualidade.
+Preencha GRAPH_CLIENT_SECRET em config_email.php somente no servidor, usando o segredo novo gerado
+pela TI. O segredo anteriormente compartilhado deve ser revogado. Não coloque segredos no ZIP.
+Ajuste URL_SISTEMA_RNC para o endereço que os destinatários conseguem abrir. Em banco existente,
+execute database_migracao_email_usuarios.sql e, se ainda não executada, database_migracao_email_notificacoes.sql.
+A tela Sistema > E-mails dos usuários define os destinatários ativos da Qualidade; na Classificação,
+selecione a pessoa do setor que receberá o aviso de encaminhamento. O PHP precisa ter cURL habilitado.
+Os requisitos do aplicativo e o escopo da caixa são administrados no Microsoft Entra/Exchange Online.
+
+ATUALIZAÇÃO — E-MAILS AUTOMÁTICOS E E-MAIL DOS USUÁRIOS
+========================================================
+
+Para banco já existente, execute uma única vez no phpMyAdmin:
+- database_migracao_email_usuarios.sql (cria o campo de e-mail dos usuários);
+- database_migracao_email_notificacoes.sql somente se ainda não foi executado (cria o campo da RNC para registrar o responsável).
+
+Na tela Sistema > Usuários, o administrador pode preencher ou alterar o e-mail de cada conta existente no campo exibido no cartão do usuário e clicar em “Salvar e-mail”. Novos usuários também informam e-mail no cadastro. Para receber os avisos de novas RNCs, mantenha o e-mail das contas ativas de administrador/Qualidade preenchido. Na Classificação, a Qualidade seleciona uma pessoa ativa do setor com e-mail cadastrado; o sistema salva essa pessoa como responsável e envia o aviso para ela.
+
+Configure GRAPH_CLIENT_SECRET no arquivo config_email.php somente no servidor e ajuste URL_SISTEMA_RNC para o endereço acessível aos usuários. Sem o segredo novo e válido, as RNCs continuam sendo registradas, mas os e-mails não são enviados; o sistema informa o aviso na tela. Nunca publique nem compartilhe o segredo.
+
+EXCLUSÃO DE USUÁRIOS
+- A tela Usuários exibe o botão Excluir ao lado das ações da conta e pede confirmação.
+- Contas com RNCs, melhorias ou histórico vinculados não são removidas para preservar os registros; use Desativar nesses casos.
+- A própria conta logada e o último administrador ativo não podem ser excluídos.

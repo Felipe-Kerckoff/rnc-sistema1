@@ -1,0 +1,22 @@
+# Dependências
+/vendor/
+/node_modules/
+ 
+# Configurações e credenciais
+.env
+.env.*
+!.env.example
+config_secrets.php
+config_email.php
+ 
+# Logs
+*.log
+ 
+# Backups e bancos de dados
+*.sql
+*.bak
+*.zip
+ 
+# Arquivos temporários
+*.tmp
+.DS_Store
